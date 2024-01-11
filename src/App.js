@@ -13,9 +13,7 @@ function App() {
           alt='logo'
         />
       </div>
-      {/* <div className='m-2'>
-        <ProgressBar />
-      </div> */}
+      
       <div
         className='m-2 rounded-lg shadow-lg mt-10'
         style={{ backgroundImage: `url(${uoj})`, backgroundSize: 'cover' }}
