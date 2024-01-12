@@ -11,12 +11,13 @@ function App() {
     <div className='App bg-[#E1E6FA] h-full '>
       <div className='mx-auto flex justify-center p-5 shadow-lg bg-[#5a78f0] '>
         <img
-          className=' w-[500px] shadow p-2 px-20  rounded-lg bg-white '
+          className=' w-[500px]  p-2 px-20  rounded-lg bg-white shadow-lg '
           src={logo}
           alt='logo'
         />
       </div>
       <div className='  justify-center m-2 p-2 rounded-lg bg-white '>
+        <h1 className='font-DancingScript mt-5 text-blue-600 text-2xl lg:text-4xl'>University of Jaffna Payment</h1>
         <ProgressBar />
       </div>
       <div

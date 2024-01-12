@@ -5,7 +5,7 @@ import styled from 'styled-components';
 
 
 const ProgressLabel = styled.span`
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   margin-top: 10px;
 
@@ -30,7 +30,7 @@ const StyledProgressBar = styled.div`
     content: '';
     height: 40px;
     width: 40px;
-    background: ${(props) => (props.status ? 'green' : 'white')};
+    background: ${(props) => (props.status ? '#50C878' : 'white')};
     position: absolute;
     left: 50%;
     top: 50%;
@@ -85,7 +85,7 @@ const ProgressBar = () => {
                   {item.id}
                 </div>
               </StyledProgressBar>
-              <ProgressLabel className='hidden md:flex justify-center' status={item.status} completed={item.completed}>
+              <ProgressLabel className='hidden  text-xl md:flex justify-center font-[Rajdhani]' status={item.status} completed={item.completed}>
                 {item.name}
               </ProgressLabel>
             </li>

@@ -43,7 +43,7 @@ const { setActiveState, getActiveState } = useProgressContext();
 
   return (
     <div className='flex  items-center justify-center mt-10 font-Agbalumo'>
-      <div className='bg-gray-400 text-black rounded-md bg-clip-padding backdrop-filter backdrop-blur-xl bg-opacity-50  border-r-2 border-b-2 border-gray-100  shadow-lg p-8 lg:w-[50%]'>
+      <div className='bg-gray-400 text-black rounded-md bg-clip-padding backdrop-filter backdrop-blur-xl bg-opacity-50  border-2 border-gray-100  shadow-lg p-8 lg:w-[50%]'>
         <h1 className='mb-8 text-xl'>Pay Online</h1>
         <div className='mb-8'>
           <input
@@ -135,13 +135,13 @@ const { setActiveState, getActiveState } = useProgressContext();
 
         <div className='flex justify-between'>
           <button
-            className='bg-red-500 text-white px-4 py-2 rounded'
+            className='bg-red-500 text-white px-4 py-2 rounded shadow-lg'
             onClick={handleClear}
           >
             Clear
           </button>
           <button
-            className='bg-blue-500 text-white px-4 py-2 rounded'
+            className='bg-blue-500 text-white px-4 py-2 rounded shadow-xl'
             onClick={handleNext}
           >
             Next

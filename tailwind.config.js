@@ -6,6 +6,8 @@ module.exports = {
     fontFamily: {
       'BungeeSpice': ['Bungee Spice'],
       'Agbalumo': ['Agbalumo'],
+      'DancingScript':['Dancing Script'],
+      'covet':['Caveat']
     },
   },
   plugins: [],
