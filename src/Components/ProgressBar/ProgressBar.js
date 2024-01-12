@@ -1,22 +1,93 @@
 import React from 'react';
 import { useProgressContext } from '../../ContextProvider/ProgressContext';
+import './style.css';
+import styled from 'styled-components';
+
+
+const ProgressLabel = styled.span`
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 10px;
+
+  color: ${(props) =>
+    (props.status ? 'green' : '') || (props.completed ? 'black' : 'gray')};
+`;
+
+const StyledProgressBar = styled.div`
+  height: 40px;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 600;
+  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+  color: transparent;
+
+  &:after {
+    content: '';
+    height: 40px;
+    width: 40px;
+    background: ${(props) => (props.status ? 'green' : 'white')};
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 3px solid #829098;
+    z-index: -10;
+  }
+
+  &:before {
+    /* CHECKMARKS */
+    content: '';
+    height: 10px;
+    background: white;
+    z-index: -9;
+    width: 20px;
+    border-left: 3px solid #829098;
+    border-bottom: 3px solid #829098;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -60%) rotate(-45deg);
+    transform-origin: center center;
+    display: ${(props) => (props.completed ? 'block' : 'none')};
+  }
+`;
 
 const ProgressBar = () => {
-  const progressState = useProgressContext();
-  console.log(progressState);
+  const {progress} = useProgressContext();
+  console.log(progress);
+
+ 
   return (
-    <div className='flex justify-center bg-white  w-screen  pb-36 lg:pb-10'>
+    <div className='flex justify-center bg-white w-full pb-8  lg:pb-10'>
       <section className=''>
         <ul className='step-wizard-list'>
-          {progressState.progress.map((item, i) => (
+          {progress.map((item, i) => (
             <li
               key={i}
-              className={`step-wizard-item ${
-                item.active ? 'current-item' : ''
-              }`}
+              className='step-wizard-item md:min-w-[150px] '
             >
-              <span className='progress-count'>{i + 1}</span>
-              <span className='progress-label'>{item.name}</span>
+              <StyledProgressBar
+                status={item.status}
+                id={item.id}
+                completed={item.completed}
+              >
+                <div
+                  className={` ${item.status ? 'text-white' : 'text-gray-300'} ${
+                    item.completed ? '-z-20' : ''
+                  }`}
+                >
+                  {item.id}
+                </div>
+              </StyledProgressBar>
+              <ProgressLabel className='hidden md:flex justify-center' status={item.status} completed={item.completed}>
+                {item.name}
+              </ProgressLabel>
             </li>
           ))}
         </ul>

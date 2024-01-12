@@ -5,22 +5,28 @@ import { useContext } from 'react';
 
 const InitialValue = [
   {
-    name: 'Connect to Metamask',
+    name: 'Fill your details',
     id: 1,
-    active: true,
+    status: true,
+    completed: false,
   },
   {
-    name: 'Select year',
+    name: 'Payment details',
     id: 2,
-    active: true,
+    status: false,
+    completed: false,
   },
   {
-    name: 'Connect to Polygon',
+    name: 'Verify details',
     id: 3,
+    status: false,
+    completed: false,
   },
   {
-    name: 'Claim NFT',
+    name: 'Payment status',
     id: 4,
+    status: false,
+    completed: false,
   },
 ];
 
@@ -30,8 +36,24 @@ export const useProgressContext = () => useContext(ProgressContext);
 const ProgressProvider = ({ children }) => {
   const [progress, setProgress] = useState(InitialValue);
 
+  const setActiveState = (stateId) => {
+    setProgress((prevProgress) =>
+      prevProgress.map((step, index) => ({
+        ...step,
+        status: step.id === stateId,
+        completed: index < stateId - 1,
+      }))
+    );
+  };
+
+   const getActiveState = () => {
+     return progress.find((step) => step.status);
+   };
+
   return (
-    <ProgressContext.Provider value={{ progress, setProgress }}>
+    <ProgressContext.Provider
+      value={{ progress, setActiveState, getActiveState }}
+    >
       {children}
     </ProgressContext.Provider>
   );

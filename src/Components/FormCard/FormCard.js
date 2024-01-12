@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
+import { useProgressContext } from '../../ContextProvider/ProgressContext';
 
 const FormCard = () => {
+const { setActiveState, getActiveState } = useProgressContext();
+
   const [formData, setFormData] = useState({
     name: '',
     voucherCode: '',
@@ -31,6 +34,10 @@ const FormCard = () => {
 
   const handleNext = () => {
     // Implement next step logic here
+    const activeState = getActiveState();
+    if (activeState && activeState.id < 4) {
+      setActiveState(activeState.id + 1);
+    }
     console.log(formData);
   };
 
