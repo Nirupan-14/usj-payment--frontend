@@ -2,6 +2,7 @@ import './App.css';
 import { logo, uoj } from './Assets/index';
 import FormCard from './Components/FormCard/FormCard';
 import ProgressBar from './Components/ProgressBar/ProgressBar';
+
 import { useProgressContext } from './ContextProvider/ProgressContext';
 
 function App() {
@@ -17,7 +18,13 @@ function App() {
         />
       </div>
       <div className='  justify-center m-2 p-2 rounded-lg bg-white '>
-        <h1 className='font-DancingScript mt-5 text-blue-600 text-2xl lg:text-4xl'>University of Jaffna Payment</h1>
+        <h1
+          className='font-DancingScript  mt-5 text-blue-600 text-2xl lg:text-4xl'
+          style={{ textShadow: '3px 4px 3px #C0C0C0' }}
+        >
+          University of Jaffna Payment
+        </h1>
+       
         <ProgressBar />
       </div>
       <div
