@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useProgressContext } from '../../ContextProvider/ProgressContext';
 import uojApi from '../../Common/Api/uojApi';
 import 'remixicon/fonts/remixicon.css';
-import axios from 'axios';
+
 
 
 const FormCard = () => {
@@ -30,15 +30,10 @@ const FormCard = () => {
   const [authvoucher, setAuthVoucher] = useState(false); //after verified voucher state
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
-  const [paysuccess, setPaysuccess] = useState(null);
-  const [payfailed, setPayfailed] = useState(null);
-
   const active = getActiveState();
   const [aid, setAid] = useState(active.id);
-  const [formData1, setFormData1] = useState(null); // Store the form data
-  const [message, setMessage] = useState('');
   const [errors, setErrors] = useState({});
-  const [isContentVisible, setIsContentVisible] = useState(false);
+  
 
   useEffect(() => {
     setAid(active.id);
@@ -82,6 +77,7 @@ const FormCard = () => {
 
   // final payment api call
 
+  /*
   const paynowfunction = async (sta) => {
     try {
       const response = await uojApi.post(`/payment-status?status=${sta}`);
@@ -92,20 +88,34 @@ const FormCard = () => {
       setPayfailed(error.response.data.message);
     }
   };
+*/
   
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-  
-    // Allow only positive integers for the "payamount" field
-    if (name === "payamount" && value && !/^\d*$/.test(value)) {
-      return; // Ignore invalid input
-    }
-  
-    setFormData({ ...formData, [name]: value });
-    setIsDropdownOpen(false);
-  };
-  
+  const { name, value } = e.target;
+
+  // Allow only positive integers
+  if (name === "payamount" && value && !/^\d*$/.test(value)) {
+    return; // Ignore invalid input
+  }
+
+  // Validate against the total amount
+  if (name === "payamount" && parseFloat(value) > user.total) {
+    setErrors({
+      ...errors,
+      payamount: `Pay amount cannot exceed Total Amount (${user.total}).`,
+    });
+    return; // Prevent setting invalid value
+  }
+
+  // Clear errors if input is valid
+  if (name === "payamount") {
+    setErrors({ ...errors, payamount: "" });
+  }
+
+  setFormData({ ...formData, [name]: value });
+  setIsDropdownOpen(false);
+};
 
   const handleVerify = () => {
     const isNumeric = /^[0-9]+$/.test(formData.voucherCode);
@@ -136,9 +146,7 @@ const FormCard = () => {
     console.log('amount clear');
   };
 
- 
-  
-
+  /*
   const paynow = () => {
     const activeState = getActiveState();
     if (activeState && activeState.id < 4) {
@@ -149,6 +157,7 @@ const FormCard = () => {
 
     paynowfunction('success');
   };
+  */
 
   const handleNext2 = () => {
     if (!formData.payamount || !/^\d+$/.test(formData.payamount)) {
@@ -172,48 +181,70 @@ const FormCard = () => {
     }
   };
 
+const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now button click
 
-  
-
+  // Function to fetch the payment form using uojApi
   useEffect(() => {
-    // Function to make the POST request to the API
     const fetchPaymentForm = async () => {
       try {
-        console.log('Sending payment data:', formData);
-        const response = await axios.post('https://uojpay.jaffnait.com/api/payment', {
-          amount: formData.payamount, // Get amount from formData
-          identity_number: formData.identityNumber, // Get identity number from formData
-          identity_type: formData.documentType, // Get document type from formData
-          payee_name: formData.name, // Get name from formData
-          voucher_code: formData.voucherCode, // Get voucher code from formData
-        });
-  
+        console.log("Sending payment data:", formData);
+
+        // Sending POST request with payment data using uojApi
+        const response = await uojApi.post(
+          "/payment", // API endpoint for payment
+          {
+            amount: formData.payamount,
+            identity_number: formData.identityNumber,
+            identity_type: formData.documentType,
+            payee_name: formData.name,
+            voucher_code: formData.voucherCode,
+          }
+        );
+
+        // Check if the response data is valid and contains a form
         if (response.data && response.data.data) {
-          setFormData1(response.data.data.form); // Store form data (HTML string)
-          setMessage(response.data.message); // Store the response message
+          const formHTML = response.data.data.form; // Get the HTML form as a string
+          const tempDiv = document.createElement("div");
+          tempDiv.innerHTML = formHTML; // Set the HTML content inside a temporary div
+
+          // Extract the form element from the HTML string
+          const form = tempDiv.querySelector("form");
+          if (form) {
+            // Append form to the body and submit it
+            document.body.appendChild(form);
+            form.submit(); // Automatically submit the form
+          } else {
+            console.error("Form element not found in the response.");
+          }
         }
       } catch (error) {
-        console.error('Error fetching payment form:', error);
-        setMessage('Error fetching the payment form.');
+        // Handle errors and display an alert
+        console.error("Error fetching payment form:", error);
+        alert("Error fetching the payment form.");
       }
     };
-  
-    // Ensure fetchPaymentForm is called only when the form data is complete
-    if (formData.payamount && formData.identityNumber && formData.documentType && formData.name && formData.voucherCode) {
-      fetchPaymentForm();
+
+    // Ensure fetchPaymentForm is called only when Pay Now is clicked and formData is valid
+    if (payNowClicked) {
+      if (
+        formData.payamount &&
+        formData.identityNumber &&
+        formData.documentType &&
+        formData.name &&
+        formData.voucherCode
+      ) {
+        fetchPaymentForm();
+      } else {
+        alert("Please fill in all required fields.");
+      }
+      setPayNowClicked(false); // Reset the state to prevent repeated API calls
     }
-  }, [formData]); // Dependency array ensures that the effect runs when formData changes
-  
+  }, [payNowClicked, formData]); // Runs when payNowClicked or formData changes
 
-  // Function to handle form submission (manually triggered in React)
-  const handleFormSubmit = (event) => {
-    event.preventDefault();
-    // Perform the form submission action here using the data, e.g. using an iframe or postMessage
-    // The form could be submitted by sending the data to the specified action URL.
-    const form = document.getElementById('payment_confirmation');
-    form.submit();
-  }; 
-
+  // Handle the "Pay Now" button click
+  const handlePayNowClick = () => {
+    setPayNowClicked(true); // Trigger the effect to fetch the payment form
+  };
 
   const handleNext = () => {
     const handleValidation = () => {
@@ -318,77 +349,72 @@ const FormCard = () => {
               </div>
 
               <div>
-  <input
-    className="w-full px-3 py-2 border rounded"
-    type="text"
-    id="name"
-    name="name"
-    placeholder="Name"
-    value={formData.name}
-    onChange={handleChange}
-    required
-  />
-  {errors.name && <p className="text-red-500">{errors.name}</p>}
-</div>
+               <input
+                className="w-full px-3 py-2 border rounded"
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+               />
+              {errors.name && <p className="text-red-500">{errors.name}</p>}
+              </div>
 
             </div>
 
             <div className="relative mb-8 lg:w-[25%] bg-white rounded">
-  <div
-    className="w-full px-3 py-2 border rounded cursor-pointer text-left"
-    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-  >
-    {formData.documentType || "Select Document Type"}
-  </div>
-  {isDropdownOpen && (
-    <div className="absolute top-12 left-0 right-0 bg-white border rounded shadow-md">
-      <div
-        className="p-2 cursor-pointer"
-        onClick={() =>
-          handleChange({
-            target: { name: "documentType", value: "NIC" },
-          })
-        }
-      >
-        NIC
-      </div>
-      <div
-        className="p-2 cursor-pointer"
-        onClick={() =>
-          handleChange({
+             <div
+              className="w-full px-3 py-2 border rounded cursor-pointer text-left"
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              >
+            {formData.documentType || "Select Document Type"}
+            </div>
+           {isDropdownOpen && (
+            <div className="absolute top-12 left-0 right-0 bg-white border rounded shadow-md">
+             <div
+              className="p-2 cursor-pointer"
+              onClick={() =>
+              handleChange({
+              target: { name: "documentType", value: "NIC" },
+            })
+            }
+            >
+            NIC
+          </div>
+          <div
+            className="p-2 cursor-pointer"
+            onClick={() =>
+            handleChange({
             target: { name: "documentType", value: "Passport" },
-          })
-        }
-      >
-        Passport
-      </div>
-    </div>
-  )}
-  {errors.documentType && (
-    <p className="text-red-500">{errors.documentType}</p>
-  )}
-</div>
+            })
+            }
+           >
+          Passport
+          </div>
+         </div>
+          )}
+          {errors.documentType && (
+           <p className="text-red-500">{errors.documentType}</p>
+           )}
+         </div>
 
- 
- 
-
- 
-<div className="flex-grow mb-8">
-  <input
-    className="w-full px-3 py-2 border rounded"
-    type="text"
-    id="identityNumber"
-    name="identityNumber"
-    placeholder="Identity Number"
-    value={formData.identityNumber}
-    onChange={handleChange}
-    required
-  />
-  {errors.identityNumber && (
-    <p className="text-red-500">{errors.identityNumber}</p>
-  )}
-</div>
-
+         <div className="flex-grow mb-8">
+          <input
+            className="w-full px-3 py-2 border rounded"
+            type="text"
+            id="identityNumber"
+            name="identityNumber"
+            placeholder="Identity Number"
+            value={formData.identityNumber}
+            onChange={handleChange}
+            required
+           />
+          {errors.identityNumber && (
+          <p className="text-red-500">{errors.identityNumber}</p>
+           )}
+         </div>
             <div className='flex justify-between'>
               <button
                 className='bg-red-500 text-white px-4 py-2 rounded shadow-lg'
@@ -431,7 +457,7 @@ const FormCard = () => {
               </div>
 
               <div className='flex flex-col items-start mt-10 shadow-lg px-5 p-2'>
-                <h1 className='text-purple-600'>payer Details</h1>
+                <h1 className='text-purple-600'>Payer Details</h1>
                 <span className='font-[Rajdhani] font-semibold'>
                   {' '}
                   Name:<span className='text-white ml-2'> {formData.name}</span>
@@ -536,18 +562,18 @@ const FormCard = () => {
 
 
             <div className="mb-10">
-  <input
-    className="w-full px-3 py-2 border rounded"
-    ref={payamountRef}
-    type="text" // Keep it as text to allow better control of input
-    id="payamount"
-    name="payamount"
-    placeholder="Pay Amount"
-    value={formData.payamount}
-    onChange={handleChange}
-    required
-  />
-  {errors.payamount && <p className="text-red-500 mt-2">{errors.payamount}</p>}
+             <input
+              className="w-full px-3 py-2 border rounded"
+              ref={payamountRef}
+              type="text" // Keep it as text to allow better control of input
+              id="payamount"
+              name="payamount"
+              placeholder="Pay Amount"
+              value={formData.payamount}
+              onChange={handleChange}
+              required
+            />
+          {errors.payamount && <p className="text-red-500 mt-2">{errors.payamount}</p>}
             </div>
 
 
@@ -615,7 +641,9 @@ const FormCard = () => {
                 </h1>
                 <h1 className='font-[Rajdhani] font-semibold'>
                   Paying Amount :
-                  <span className='text-white ml-2'>{formData.payamount}</span>
+                  <span className='text-white ml-2'>
+                    {parseFloat(formData.payamount).toFixed(2)}
+                    </span>
                 </h1>
               </div>
             </div>
@@ -625,11 +653,11 @@ const FormCard = () => {
                 className='bg-red-500 text-white px-4 py-2 rounded shadow-lg'
                 onClick={handleBack}
               >
-                back
+                BACK
               </button>
               <button
                 className='bg-blue-500 text-white px-4 py-2 rounded shadow-xl'
-                onClick={paynow}
+                onClick={handlePayNowClick}
               >
                 PAY NOW
               </button>
@@ -638,45 +666,18 @@ const FormCard = () => {
         )}
         {/* end of 3rd stage */}
 
-      {/* 4th Stage */}
-{aid === 4 && (
-  <>
-    <h1>payment status</h1>
-    {formData1 && (
-      <div>
-        <div dangerouslySetInnerHTML={{ __html: formData1 }} />
-     
-      </div>
-    )}
+        {/* 4rd Stage */}
+        {aid === 4 && (
+          <>
+        
+          <h1>Redirecting to Payment Gateway...</h1>
+        
+        </>
+        )}
+        {/* end of 4rd stage */}
 
-    {/* Display success or failure message */}
-    {message === "Order successfully received" ? (
-      <>
-      <button onClick={handleFormSubmit}>
-      <div className='rounded border p-5 border-green-700 m-5 bg-white  '>
-        <div className='flex justify-center items-center '>
-          <i className='ri-bank-card-2-line text-green-700 mr-1'></i>
-          <h1 className='text-green-700 font-[Rajdhani] font-semibold'>
-            
-            {paysuccess}Pay success
-          </h1>
-        </div>
-      </div>
-      </button>
-      </>
-    ) : (
-      <div className='rounded border p-5 border-red-700 m-5 bg-white '>
-        <div className='flex justify-center items-center'>
-          <i className='ri-creative-commons-sa-line text-red-500 mr-1'></i>
-          <h1 className='text-red-500 font-[Rajdhani] font-semibold'>
-            {payfailed}
-          </h1>
-        </div>
-      </div>
-    )}
-  </>
-)}
-{/* end of 4th stage */}
+      
+    
 
       </div>
     </div>
