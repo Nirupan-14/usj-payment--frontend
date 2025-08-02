@@ -1,5 +1,5 @@
 import axios from 'axios';
 
 export default axios.create({
-  baseURL: 'https://uojpay.jaffnait.com/api',
+  baseURL: 'https://payadmin.jfn.ac.lk/api',
 });
