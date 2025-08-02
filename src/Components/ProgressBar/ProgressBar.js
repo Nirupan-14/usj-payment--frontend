@@ -3,14 +3,18 @@ import { useProgressContext } from '../../ContextProvider/ProgressContext';
 import './style.css';
 import styled from 'styled-components';
 
-
 const ProgressLabel = styled.span`
   font-size: 14px;
   font-weight: 700;
   margin-top: 10px;
-
   color: ${(props) =>
-    (props.status ? 'green' : '') || (props.completed ? 'black' : 'gray')};
+    props.paymentStatus === 'failed' && props.id === 3
+      ? 'red'
+      : props.status
+      ? 'green'
+      : props.completed
+      ? 'black'
+      : 'gray'};
 `;
 
 const StyledProgressBar = styled.div`
@@ -30,7 +34,12 @@ const StyledProgressBar = styled.div`
     content: '';
     height: 40px;
     width: 40px;
-    background: ${(props) => (props.status ? '#50C878' : 'white')};
+    background: ${(props) =>
+      props.status
+        ? props.paymentStatus === 'failed'
+          ? '#FF4D4D'
+          : '#50C878'
+        : 'white'};
     position: absolute;
     left: 50%;
     top: 50%;
@@ -41,7 +50,6 @@ const StyledProgressBar = styled.div`
   }
 
   &:before {
-    /* CHECKMARKS */
     content: '';
     height: 10px;
     background: white;
@@ -59,33 +67,36 @@ const StyledProgressBar = styled.div`
 `;
 
 const ProgressBar = () => {
-  const {progress} = useProgressContext();
+  const { progress, paymentStatus } = useProgressContext();
   console.log(progress);
 
- 
   return (
-    <div className='flex justify-center bg-white w-full pb-8  lg:pb-10'>
-      <section className=''>
-        <ul className='step-wizard-list'>
+    <div className="flex justify-center bg-white w-full py-8 lg:py-8 font-serif">
+      <section className="">
+        <ul className="step-wizard-list ">
           {progress.map((item, i) => (
-            <li
-              key={i}
-              className='step-wizard-item md:min-w-[150px] '
-            >
+            <li key={i} className="step-wizard-item md:min-w-[150px]">
               <StyledProgressBar
                 status={item.status}
                 id={item.id}
                 completed={item.completed}
+                paymentStatus={item.id === 3 ? paymentStatus : null} // Pass payment status only for step 3
               >
                 <div
-                  className={` ${item.status ? 'text-white' : 'text-gray-300'} ${
+                  className={`${item.status ? 'text-white' : 'text-gray-300'} ${
                     item.completed ? '-z-20' : ''
                   }`}
                 >
                   {item.id}
                 </div>
               </StyledProgressBar>
-              <ProgressLabel className='hidden  text-xl md:flex justify-center font-[Rajdhani]' status={item.status} completed={item.completed}>
+              <ProgressLabel
+                className="hidden text-xl md:flex justify-center font-[Rajdhani]"
+                status={item.status}
+                completed={item.completed}
+                paymentStatus={item.id === 3 ? paymentStatus : null} // Pass payment status only for step 3
+                id={item.id} // Pass the step ID
+              >
                 {item.name}
               </ProgressLabel>
             </li>

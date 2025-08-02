@@ -1,7 +1,4 @@
-import React from 'react';
-import { createContext } from 'react';
-import { useState } from 'react';
-import { useContext } from 'react';
+import React, { createContext, useState, useContext } from 'react';
 
 const InitialValue = [
   {
@@ -11,20 +8,14 @@ const InitialValue = [
     completed: false,
   },
   {
-    name: 'Payment details',
+    name: 'Verify details',
     id: 2,
     status: false,
     completed: false,
   },
   {
-    name: 'Verify details',
-    id: 3,
-    status: false,
-    completed: false,
-  },
-  {
     name: 'Payment status',
-    id: 4,
+    id: 3,
     status: false,
     completed: false,
   },
@@ -33,10 +24,12 @@ const InitialValue = [
 const ProgressContext = createContext();
 
 export const useProgressContext = () => useContext(ProgressContext);
+
 const ProgressProvider = ({ children }) => {
   const [progress, setProgress] = useState(InitialValue);
+  const [paymentStatus, setPaymentStatus] = useState(null); // 'success' or 'failed'
 
-  const setActiveState = (stateId) => {
+  const setActiveState = (stateId, paymentStatus = null) => {
     setProgress((prevProgress) =>
       prevProgress.map((step, index) => ({
         ...step,
@@ -44,15 +37,16 @@ const ProgressProvider = ({ children }) => {
         completed: index < stateId - 1,
       }))
     );
+    setPaymentStatus(paymentStatus); // Update payment status
   };
 
-   const getActiveState = () => {
-     return progress.find((step) => step.status);
-   };
+  const getActiveState = () => {
+    return progress.find((step) => step.status);
+  };
 
   return (
     <ProgressContext.Provider
-      value={{ progress, setActiveState, getActiveState }}
+      value={{ progress, setActiveState, getActiveState, paymentStatus }}
     >
       {children}
     </ProgressContext.Provider>

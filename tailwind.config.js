@@ -7,7 +7,8 @@ module.exports = {
       'BungeeSpice': ['Bungee Spice'],
       'Agbalumo': ['Agbalumo'],
       'DancingScript':['Dancing Script'],
-      'covet':['Caveat']
+      'covet':['Caveat'],
+      serif: ['Merriweather', 'serif'],
     },
   },
   plugins: [],
