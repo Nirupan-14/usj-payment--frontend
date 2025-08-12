@@ -49,7 +49,7 @@ function App() {
       </div>
       <div className='bg-white p-5 font-Agbalumo'>
         <h1>
-          Copyright © 2023 - UOJ Payment | Speed IT Net - All Rights Reserved
+          Copyright © 2025 -  Speed IT Net - All Rights Reserved
         </h1>
       </div>
     </div>
