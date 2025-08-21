@@ -1,5 +1,6 @@
 import axios from 'axios';
 
 export default axios.create({
-  baseURL: 'https://payadmin.jfn.ac.lk/api',
+  baseURL: process.env.REACT_APP_API_URL,
+
 });

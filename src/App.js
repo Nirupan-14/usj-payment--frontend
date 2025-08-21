@@ -5,7 +5,6 @@ import ProgressBar from './Components/ProgressBar/ProgressBar';
 import Results from './Components/Results/Results';
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import React, { useEffect } from 'react';
-
 import { useProgressContext } from './ContextProvider/ProgressContext';
 
 function App() {
@@ -47,11 +46,20 @@ function App() {
     </Router>
         </div>
       </div>
-      <div className='bg-white p-5 font-Agbalumo'>
-        <h1>
-          Copyright © 2025 -  Speed IT Net - All Rights Reserved
-        </h1>
-      </div>
+        <div className="bg-white p-5 font-Agbalumo text-center">
+          <h1 className="text-sm md:text-base">
+            All Rights Reserved . University of Jaffna | Solution by{" "}
+            <a 
+              href="https://www.speedit.lk" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              Speed IT net
+            </a>
+          </h1>
+        </div>
+
     </div>
   );
 }
