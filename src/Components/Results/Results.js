@@ -97,6 +97,19 @@ export default function Results() {
     }
   };
 
+  const formatPaymentMethod = (method) => {
+    if (!method) return "N/A";
+    
+    // Capitalize first letter and format
+    return method.charAt(0).toUpperCase() + method.slice(1).toLowerCase();
+  };
+
+  const formatPaymentStatus = (decision) => {
+    if (!decision) return "N/A";
+    
+    return decision === "ACCEPT" ? "Accepted" : "Failed";
+  };
+
   const generatePDF = () => {
     try {
       const doc = new jsPDF();
@@ -135,6 +148,8 @@ export default function Results() {
         { label: 'Transaction ID', value: String(paymentData?.transaction?.id || "N/A") },
         { label: 'Voucher Code', value: String(paymentData?.order?.voucher_code || "N/A") },
         { label: 'Amount', value: `Rs. ${String(paymentData?.transaction?.amount || "N/A")}` },
+        { label: 'Payment Method', value: formatPaymentMethod(paymentData?.transaction?.payment_method) },
+        { label: 'Payment Status', value: formatPaymentStatus(paymentData?.transaction?.decision) },
         { label: 'Payee Name', value: String(paymentData?.order?.payee_name || "N/A") },
         { label: 'User Name', value: String(paymentData?.order?.user?.name || "N/A") },
         { label: 'Program Name', value: String(paymentData?.order?.program?.name || "N/A") },
@@ -241,6 +256,16 @@ export default function Results() {
                 <div className="flex justify-between items-center py-1 border-b border-gray-200">
                   <span className="font-medium text-gray-600">Amount:</span>
                   <span className="text-green-600 font-bold text-lg">Rs. {paymentData?.transaction?.amount || "N/A"}</span>
+                </div>
+                <div className="flex justify-between items-center py-1 border-b border-gray-200">
+                  <span className="font-medium text-gray-600">Payment Method:</span>
+                  <span className="text-gray-800">{formatPaymentMethod(paymentData?.transaction?.payment_method)}</span>
+                </div>
+                <div className="flex justify-between items-center py-1 border-b border-gray-200">
+                  <span className="font-medium text-gray-600">Payment Status:</span>
+                  <span className={`font-bold ${isSuccess ? 'text-green-600' : 'text-red-600'}`}>
+                    {formatPaymentStatus(paymentData?.transaction?.decision)}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center py-1 border-b border-gray-200">
                   <span className="font-medium text-gray-600">Payee Name:</span>

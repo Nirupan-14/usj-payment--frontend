@@ -556,15 +556,15 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
               <div className='sm:mb-8 mb-6 '>
                 <div className='flex flex-col sm:flex-row gap-2'>
                   <div className='flex-1 min-w-0'>
-                    <label htmlFor="voucherPart1" className='block text-sm font-medium text-gray-700 mb-1'>
-                      Payee Code / Student PIN
+                    <label htmlFor="voucherPart1" className='block text-sm font-medium text-gray-700 mb-1 text-left'>
+                      Payee / Student Code <span className='text-red-600 font-semibold '>* </span> 
                     </label>
                     <input
                         className="w-full px-3 py-2 border rounded-l"
                         type="text"
                         id="voucherPart1"
                         name="voucherPart1"
-                        placeholder="⁠8 digit payee number"
+                        placeholder="⁠Eg: XXXXXXXX"
                         value={formData.voucherPart1}
                         onChange={handleChange}
                         maxLength={8}
@@ -572,15 +572,15 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
                       />
                   </div>
                   <div className='flex-1 min-w-0'>
-                    <label htmlFor="voucherPart2" className='block text-sm font-medium text-gray-700 mb-1'>
-                      Payment Code
+                    <label htmlFor="voucherPart2" className='block text-sm font-medium text-gray-700 mb-1 text-left'>
+                      Payment Code <span className='text-red-600 font-semibold '>* </span> 
                     </label>
                     <input
                         className="w-full px-3 py-2 border"
                         type="text"
                         id="voucherPart2"
                         name="voucherPart2"
-                        placeholder="8 digit payment number"
+                        placeholder="⁠Eg: XXXXXXXX"
                         value={formData.voucherPart2}
                         onChange={handleChange}
                         maxLength={8}
@@ -635,12 +635,15 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
 
               
               <div>
+              <label htmlFor="payeename" className='block text-sm font-medium text-gray-700 mb-1 text-left'>
+              Payee Full Name <span className='text-red-600 font-semibold '>* </span> 
+              </label>
                <input
                 className="w-full px-3 py-2 border rounded"
                 type="text"
                 id="name"
                 name="name"
-                placeholder="Name"
+                placeholder="Eg: ABC XYZ"
                 value={formData.name}
                 onChange={handleChange}
                 required
@@ -649,68 +652,84 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
               </div>
 
             </div>
-              <div className='sm:mb-8 mb-6'>
-                <div className='flex sm:gap-2'>
+
+              <div className="sm:mb-8 mb-6">
+                <div className="flex sm:gap-4 gap-2">
                   {/* Document Type Dropdown */}
-                  <div className="relative bg-blue-100  rounded w-fit">
-                    <div
-                      className="px-3 py-2 border rounded cursor-pointer text-left w-fit"
-                      onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                  <div className="flex-1">
+                    <label 
+                      htmlFor="documentType" 
+                      className="block text-sm font-medium text-gray-700 mb-1 text-left"
                     >
-                      {formData.documentType || "Select Document Type"}
-                    </div>
-                    {isDropdownOpen && (
-                      <div className="absolute left-0 bg-white border rounded shadow-md w-fit z-10">
-                        <div
-                          className="p-2 cursor-pointer hover:bg-blue-200"
-                          onClick={() =>
-                            handleChange({
-                              target: { name: "documentType", value: "NIC" },
-                            })
-                          }
-                        >
-                          NIC
-                        </div>
-                        <div
-                          className="p-2 cursor-pointer hover:bg-blue-200"
-                          onClick={() =>
-                            handleChange({
-                              target: { name: "documentType", value: "Passport" },
-                            })
-                          }
-                        >
-                          Passport
-                        </div>
+                      Identity Document Type <span className='text-red-600 font-semibold '>* </span> 
+                    </label>
+                    <div className="relative">
+                      <div
+                        className="px-3 py-2 border border-gray-300 rounded-md cursor-pointer text-left bg-white hover:bg-gray-50 focus:ring-2 focus:ring-blue-500"
+                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                      >
+                        {formData.documentType || "Select document type"}
+                        <span className="float-right">▼</span>
                       </div>
-                    )}
+                      {isDropdownOpen && (
+                        <div className="absolute left-0 top-full bg-white border border-gray-300 rounded-md shadow-lg w-full z-10 mt-1">
+                          <div
+                            className="p-2 cursor-pointer hover:bg-blue-50 border-b border-gray-100"
+                            onClick={() => {
+                              handleChange({ target: { name: "documentType", value: "NIC" } });
+                              setIsDropdownOpen(false);
+                            }}
+                          >
+                            National ID Card (NIC)
+                          </div>
+                          <div
+                            className="p-2 cursor-pointer hover:bg-blue-50"
+                            onClick={() => {
+                              handleChange({ target: { name: "documentType", value: "Passport" } });
+                              setIsDropdownOpen(false);
+                            }}
+                          >
+                            Passport
+                          </div>
+                        </div>
+                      )}
+                    </div>
                     {errors.documentType && (
-                      <p className="text-red-500 mt-1">{errors.documentType}</p>
+                      <p className="text-red-500 text-sm mt-1">{errors.documentType}</p>
                     )}
                   </div>
 
                   {/* Identity Number Input */}
-                  <div className="flex-grow">
+                  <div className="flex-1">
+                    <label 
+                      htmlFor="identityNumber" 
+                      className="block text-sm font-medium text-gray-700 mb-1 text-left"
+                    >
+                      Identity Document Number <span className='text-red-600 font-semibold '>* </span> 
+                    </label>
                     <input
-                      className="w-full px-3 py-2 border rounded"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       type="text"
                       id="identityNumber"
                       name="identityNumber"
-                      placeholder="Identity Number"
+                      placeholder={formData.documentType === "Passport" ? "Eg: NXXXXXXX" : "Eg: XXXXXXXXXXXX"}
                       value={formData.identityNumber}
                       onChange={handleChange}
                       required
                     />
+                    {errors.identityNumber && (
+                      <p className="text-red-500 text-sm mt-1">{errors.identityNumber}</p>
+                    )}
                   </div>
                 </div>
-
-                {/* Error for Identity Number */}
-                {errors.identityNumber && (
-                  <p className="text-red-500 mt-1">{errors.identityNumber}</p>
-                )}
               </div>
+
 
             {/* Phone Number with Country Code */}
             <div className="sm:mb-8 mb-6">
+              <label htmlFor="mobile no" className='block text-sm font-medium text-gray-700 mb-1 text-left'>
+              Mobile Number <span className='text-red-600 font-semibold '>* </span> 
+              </label>
               <div className="flex gap-2">
                 {/* Country Code Dropdown */}
                 <div className="relative">
@@ -736,13 +755,13 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
                   )}
                 </div>
                 
-                {/* Phone Number Input - Numbers Only */}
+                
                 <input
                   className="flex-grow px-3 py-2 border rounded"
                   type="text"
                   id="phoneNumber"
                   name="phoneNumber"
-                  placeholder="Phone number (digits only)"
+                  placeholder="Eg: 07XXXXXXXX"
                   value={formData.phoneNumber}
                   onChange={handleChange}
                   required
@@ -752,22 +771,40 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
             </div>
 
 
-            <div className="sm:mb-8 mb-6">
-             <input
-              className="w-full px-3 py-2 border rounded"
-              ref={payamountRef}
-              type="text" // Keep it as text to allow better control of input
-              id="payamount"
-              name="payamount"
-              placeholder="Pay Amount"
-               value={formData.payamount || ''} 
-              onChange={handleChange}
-              required
-            />
-          {errors.payamount && <p className="text-red-500 mt-1">{errors.payamount}</p>}
-            
+          <div className="sm:mb-8 mb-6 relative">
+          <label 
+            htmlFor="payamount" 
+            className="block text-sm font-medium text-gray-700 mb-1 text-left"
+          >
+            Payment Amount (LKR) <span className='text-red-600 font-semibold '>* </span> 
+          </label>
 
-         </div>
+              {/* LKR prefix */}
+                  <div className="relative">
+                                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">
+                                  LKR
+                                </span>
+
+                {/* Input field with padding-left so text does not overlap LKR */}
+                <input
+                  className="w-full pl-12 pr-3 py-2 border rounded"
+                  ref={payamountRef}
+                  type="text"
+                  id="payamount"
+                  name="payamount"
+                  placeholder="0.00"
+                  value={formData.payamount || ''} 
+                  onChange={handleChange}
+                  required
+                />
+                </div>
+
+                {errors.payamount && <p className="text-red-500 mt-1">{errors.payamount}</p>}
+              </div>
+
+
+
+         
             <div className='flex justify-between'>
               <button
                 className='bg-red-500 text-white px-4 py-2 rounded shadow-lg'
