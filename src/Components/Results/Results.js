@@ -17,7 +17,7 @@ export default function Results() {
   const [paymentData, setPaymentData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const isSuccess = paymentData?.transaction?.decision === "ACCEPT";
+  const isSuccess = ["ACCEPT", "SUCCESS"].includes(paymentData?.transaction?.decision);
 
   useEffect(() => {
     setActiveState(3, isSuccess ? "success" : "failed");
@@ -107,7 +107,7 @@ export default function Results() {
   const formatPaymentStatus = (decision) => {
     if (!decision) return "N/A";
     
-    return decision === "ACCEPT" ? "Accepted" : "Failed";
+    return (decision === "ACCEPT" || decision === "SUCCESS") ? "Accepted" : "Failed";
   };
 
   const generatePDF = () => {

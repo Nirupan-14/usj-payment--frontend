@@ -661,7 +661,7 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
                       htmlFor="documentType" 
                       className="block text-sm font-medium text-gray-700 mb-1 text-left"
                     >
-                      Identity Document Type <span className='text-red-600 font-semibold '>* </span> 
+                      Identity Type <span className='text-red-600 font-semibold '>* </span> 
                     </label>
                     <div className="relative">
                       <div
@@ -705,7 +705,7 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
                       htmlFor="identityNumber" 
                       className="block text-sm font-medium text-gray-700 mb-1 text-left"
                     >
-                      Identity Document Number <span className='text-red-600 font-semibold '>* </span> 
+                      Identity Number <span className='text-red-600 font-semibold '>* </span> 
                     </label>
                     <input
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
