@@ -305,7 +305,10 @@ const FormCard = () => {
 
   if (name === "payamount") {
     // Allow only positive integers, prevent leading zeros
-    if (value && (!/^\d+$/.test(value) || /^0\d+/.test(value))) {
+    if (
+      value &&
+      !/^(0|[1-9]\d*)(\.\d{0,2})?$/.test(value)
+    ) {
       return; // Ignore invalid input
     }
 
@@ -520,11 +523,14 @@ const [payNowClicked, setPayNowClicked] = useState(false); // Track Pay Now butt
       }
     }
 
-    // Validate Pay Amount
-    if (!formData.payamount || !/^\d+$/.test(formData.payamount)) {
-      isValid = false;
-      errorMsg.payamount = "Please enter a valid Pay Amount.";
-    }
+          // ✅ Validate Pay Amount (integer or decimal)
+      if (
+        !formData.payamount ||
+        !/^(0|[1-9]\d*)(\.\d{1,2})?$/.test(formData.payamount)
+      ) {
+        isValid = false;
+        errorMsg.payamount = "Please enter a valid Pay Amount.";
+      }
 
     setErrors(errorMsg);
     return isValid;
